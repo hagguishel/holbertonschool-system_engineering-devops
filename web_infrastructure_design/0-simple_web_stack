@@ -1,0 +1,34 @@
+[ User's Browser ]
+       |
+       | 1) User types: https://www.foobar.com
+       v
+[ DNS: "www" A record -> 8.8.8.8 ]
+       |
+       | 2) DNS resolves www.foobar.com => 8.8.8.8
+       v
+[ The Internet over TCP/IP ]
+       |
+       | 3) Browser opens TCP connection (443 or 80) to 8.8.8.8
+       v
++-----------------------------------------------------------+
+|                  Single Linux Server (8.8.8.8)            |
+|                                                           |
+|  ┌───────────────┐      ┌────────────────┐                |
+|  |   Nginx       | <--> |  App Server    | <----------┐   |
+|  | (web server)  |      | (e.g., PHP-FPM |            |   |
+|  | :80/:443      |      |  or Gunicorn)  |            |   |
+|  └─────┬─────────┘      └───────┬────────┘            |   |
+|        |                        reads                  |   |
+|        | 4) static files         | 5) runs code        |   |
+|        v                         v                     |   |
+|   /var/www/foobar   <----  [ Application code ]        |   |
+|                            (your codebase)             |   |
+|                                                        |   |
+|                           6) queries                   |   |
+|                        ┌──────────────┐                |   |
+|                        |   MySQL      | <--------------┘   |
+|                        |  database    |   (localhost:3306) |
+|                        └──────────────┘                    |
++-----------------------------------------------------------+
+
+7) Nginx returns HTML/CSS/JS to the browser (HTTP/HTTPS)

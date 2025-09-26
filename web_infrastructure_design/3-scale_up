@@ -1,0 +1,27 @@
+                 Internet / DNS --> VIP (www.foobar.com)
+                               |
+                      +-------------------+
+                      |  HAProxy #1 (act) |
+                      +-------------------+
+                         | VRRP (VIP)
+                      +-------------------+
+                      |  HAProxy #2 (stby)|
+                      +-------------------+
+                               |
+                         L7/L4 load-balancing
+                               |
+                      +-------------------+
+                      |   Server W (Web)  |  Nginx (static + reverse proxy)
+                      +-------------------+
+                               |
+                           HTTP(S)
+                               |
+                      +-------------------+
+                      |   Server A (App)  |  App server + code
+                      +-------------------+
+                               |
+                           MySQL 3306
+                               |
+                      +-------------------+
+                      |   Server D (DB)   |  MySQL (primary)
+                      +-------------------+

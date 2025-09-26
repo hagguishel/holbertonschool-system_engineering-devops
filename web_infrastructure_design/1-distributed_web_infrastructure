@@ -1,0 +1,24 @@
+User Browser
+    |
+    |  1) https://www.foobar.com
+    v
+         (DNS: A/AAAA -> LB public IP)
++-----------------------------+
+|     HAProxy Load Balancer   |
+|  :80 / :443 (no TLS here*)  |
+|  algo: leastconn            |
++--------------+--------------+
+               | (HTTP)
+        +------+------+
+        |             |
+        v             v
++---------------+  +---------------+
+|  Server A     |  |  Server B     |
+|  Nginx        |  |  Nginx        |
+|  App server   |  |  App server   |
+|  App code     |  |  App code     |
+|  MySQL        |  |  MySQL        |
+|  PRIMARY ---> |  |  <--- REPLICA |
++---------------+  +---------------+
+
+(Internal MySQL replication channel: A → B)

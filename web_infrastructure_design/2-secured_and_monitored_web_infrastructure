@@ -1,0 +1,29 @@
+User Browser
+    |
+    |  https://www.foobar.com
+    v
+         (DNS A/AAAA -> LB public IP)
+        [FW-EDGE]  <-- Firewall #1 (Public edge)
+    +------------------------------+
+    |     HAProxy Load Balancer    |  :443 (TLS)
+    |  - SSL cert for www.foobar.com
+    |  - algo: leastconn (or rr)   |
+    |  - health checks             |
+    +------------------------------+
+         |                |
+         | HTTPS (re-encrypt) or HTTP (bad)*
+         |               [FW-APP]  <-- Firewall #2 (App tier)
+         |            +---------------------+
+         |            |   Nginx + App Srv   |  Server A
+         |------------>   (code base)       |
+         |            |   MySQL PRIMARY     |
+         |            +----------+----------+
+         |                       | 3306 + repl
+         |               [FW-DB] |  <-- Firewall #3 (DB tier)
+         |            +----------v----------+
+         |            |   Nginx + App Srv   |  Server B
+         |<-----------   (code base)       |
+                      |   MySQL REPLICA     |
+                      +---------------------+
+
+(Each box runs a monitoring agent sending logs/metrics to your monitoring backend)
